@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f2eb">
+  <meta name="description" content="Handcrafted bouquets for every special moment. Order from Semjo19_florist.">
+  <title>Semjo19_florist | Flowers made with love</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="announcement">A little love, wrapped by hand · Made to order</div>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="Semjo19 florist home">
+      <span class="brand-mark">S<span>✿</span></span>
+      <span><strong>Semjo19_florist</strong><small>HANDCRAFTED WITH LOVE</small></span>
+    </a>
+    <nav class="desktop-nav">
+      <a href="#home">Home</a><a href="#shop">The bouquets</a><a href="#about">Our story</a><a href="#faq">FAQ</a>
+    </nav>
+    <button class="cart-button" id="open-cart" aria-label="Open shopping bag">Bag <span id="cart-count">0</span></button>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <p class="eyebrow">FLOWERS FOR EVERY MOMENT</p>
+        <h1>Make the moment<br><em>feel like forever.</em></h1>
+        <p class="hero-text">Thoughtfully handcrafted bouquets to celebrate love, friendship and all the little moments in between.</p>
+        <a class="button button-dark" href="#shop">Explore bouquets <span>↗</span></a>
+        <div class="hero-note"><span class="note-flower">✿</span><span>Handmade with care<br><b>Just for your someone.</b></span></div>
+      </div>
+      <div class="hero-image" role="img" aria-label="Soft pastel handcrafted flower bouquet">
+        <div class="hero-image-label">A thoughtful gift,<br>made by hand.</div>
+      </div>
+      <div class="hero-side-note">SEMJO19 · FLORAL STUDIO · MALAYSIA</div>
+    </section>
+
+    <section class="trust-strip">
+      <span>✳ Made with love</span><span>✳ Made to order</span><span>✳ Little details, big feelings</span>
+    </section>
+
+    <section class="section shop-section" id="shop">
+      <div class="section-heading">
+        <div><p class="eyebrow">THE FLOWER EDIT</p><h2>Find your <em>kind of bloom.</em></h2></div>
+        <p>Every bouquet is a little different, and that's what makes it special.</p>
+      </div>
+      <div class="filter-row">
+        <div class="filters" id="category-filters">
+          <button class="filter active" data-category="All">All bouquets</button>
+          <button class="filter" data-category="Romantic">Romantic</button>
+          <button class="filter" data-category="Birthday">Birthday</button>
+          <button class="filter" data-category="Just Because">Just because</button>
+        </div>
+        <span class="muted" id="product-count"></span>
+      </div>
+      <div class="product-grid" id="product-grid"></div>
+    </section>
+
+    <section class="story-section" id="about">
+      <div class="story-photo" role="img" aria-label="Florist arranging flowers"></div>
+      <div class="story-copy">
+        <p class="eyebrow">A NOTE FROM OUR STUDIO</p>
+        <h2>Not just flowers.<br><em>A feeling to keep.</em></h2>
+        <p>At Semjo19_florist, we believe the most meaningful gifts are the ones chosen with heart. Each bouquet is arranged by hand, with care for the colours, textures and little details that make your moment yours.</p>
+        <a class="text-link" href="#shop">Choose a bouquet <span>→</span></a>
+      </div>
+    </section>
+
+    <section class="occasion-section">
+      <p class="eyebrow">SOMETHING FOR EVERY OCCASION</p>
+      <h2>Say it with <em>flowers.</em></h2>
+      <div class="occasion-grid">
+        <div class="occasion-card occasion-one"><span>01</span><b>For the big days</b><small>Birthdays · Anniversaries</small></div>
+        <div class="occasion-card occasion-two"><span>02</span><b>For no reason at all</b><small>Just because · Thank you</small></div>
+        <div class="occasion-card occasion-three"><span>03</span><b>For someone special</b><small>Love · Friendship · Congratulations</small></div>
+      </div>
+    </section>
+
+    <section class="faq-section section" id="faq">
+      <div><p class="eyebrow">GOOD TO KNOW</p><h2>A few little <em>details.</em></h2></div>
+      <div class="faq-list">
+        <details><summary>Are all bouquets handmade?</summary><p>Yes. Each bouquet is prepared by hand. Small variations in flower arrangement and wrapping are part of the handmade charm.</p></details>
+        <details><summary>Can I add a greeting card?</summary><p>Of course. You can include your personal message during checkout.</p></details>
+        <details><summary>Can I choose delivery or self pickup?</summary><p>Yes. Select your preferred fulfilment method at checkout. Delivery fees and pickup arrangements will be confirmed by the florist.</p></details>
+        <details><summary>How do I know my order is confirmed?</summary><p>After submitting your order, you will receive an order reference on screen. The florist will contact you to confirm availability, delivery details and payment.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div><a class="brand footer-brand" href="#home"><span class="brand-mark">S<span>✿</span></span><span><strong>Semjo19_florist</strong><small>HANDCRAFTED WITH LOVE</small></span></a><p>Little blooms, lasting feelings.</p></div>
+    <div class="footer-right"><a href="#shop">Shop bouquets</a><a href="#faq">FAQs</a><a id="footer-contact" href="#">Contact us</a></div>
+    <small class="copyright">© <span id="year"></span> Semjo19_florist. Made with love.</small>
+  </footer>
+
+  <div class="overlay" id="cart-overlay"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping bag" aria-hidden="true">
+    <div class="drawer-head"><div><p class="eyebrow">YOUR SELECTION</p><h3>Your bag</h3></div><button class="icon-button" id="close-cart" aria-label="Close bag">×</button></div>
+    <div class="cart-items" id="cart-items"></div>
+    <div class="cart-bottom"><div class="subtotal"><span>Subtotal</span><strong id="cart-subtotal">RM 0.00</strong></div><p class="muted tiny">Delivery fee, if applicable, will be confirmed by the florist.</p><button class="button button-dark full" id="checkout-button">Continue to checkout</button></div>
+  </aside>
+
+  <div class="modal-backdrop" id="checkout-modal">
+    <section class="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+      <div class="drawer-head"><div><p class="eyebrow">ALMOST YOURS</p><h3 id="checkout-title">A few details first.</h3></div><button class="icon-button" id="close-checkout" aria-label="Close checkout">×</button></div>
+      <div id="checkout-content">
+        <form id="checkout-form">
+          <div class="form-section-title">Your details</div>
+          <div class="form-grid">
+            <label>Full name *<input name="customerName" required autocomplete="name" placeholder="Your name"></label>
+            <label>Email address *<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+            <label>Phone number *<input name="phone" type="tel" required autocomplete="tel" placeholder="+60"></label>
+            <label>Order for *<select name="orderFor" required><option value="Myself">Myself</option><option value="Someone else">Someone else</option></select></label>
+          </div>
+          <div id="recipient-fields" class="hidden">
+            <div class="form-section-title">Recipient details</div>
+            <div class="form-grid">
+              <label>Recipient's name *<input name="recipientName" placeholder="Recipient's name"></label>
+              <label>Recipient's phone<input name="recipientPhone" type="tel" placeholder="+60"></label>
+            </div>
+          </div>
+          <div class="form-section-title">Your bouquet & delivery</div>
+          <div class="form-grid">
+            <label>Preferred date *<input name="deliveryDate" type="date" required></label>
+            <label>Fulfilment method *<select name="fulfilment" id="fulfilment" required><option value="Delivery">Delivery</option><option value="Self Pickup">Self pickup</option></select></label>
+            <label class="span-two" id="address-field">Delivery address *<textarea name="address" rows="2" placeholder="Full delivery address"></textarea></label>
+            <label class="span-two">Greeting card message<textarea name="cardMessage" rows="3" placeholder="Write a little note..."></textarea></label>
+            <label class="span-two">Additional notes<textarea name="notes" rows="2" placeholder="Colour preferences, special requests, etc."></textarea></label>
+          </div>
+          <div class="order-review" id="checkout-review"></div>
+          <p class="tiny muted">Submitting an order is a request, not payment or final confirmation. We will contact you to confirm availability, fees and payment.</p>
+          <button class="button button-dark full" type="submit" id="place-order">Place order <span>↗</span></button>
+          <p class="form-error" id="form-error" role="alert"></p>
+        </form>
+      </div>
+      <div id="order-success" class="success-state hidden"><div class="success-flower">✿</div><h3>Thank you, lovely.</h3><p>Your order request has been received.</p><div class="order-reference" id="order-reference"></div><p class="muted tiny">Please keep your order reference. The florist will contact you to confirm the details.</p><button class="button button-dark full" id="finish-order">Back to the shop</button></div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

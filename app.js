@@ -62,10 +62,15 @@
     const btn=$("#place-order"),err=$("#form-error");btn.disabled=true;btn.textContent="Submitting...";err.textContent="";
     try{
       let reference="SJ"+Date.now().toString().slice(-8);
-      if(db){
-        const {data:inserted,error}=await db.from("orders").insert(order).select("id, order_number").single();
-        if(error)throw error;reference=inserted.order_number||inserted.id;
-      }else{
+
+if(db){
+  const {error}=await db.from("orders").insert({
+    ...order,
+    order_number: reference
+  });
+
+  if(error) throw error;
+}else{
         const local=JSON.parse(localStorage.getItem("semjo-orders")||"[]");local.push({...order,order_number:reference,created_at:new Date().toISOString()});localStorage.setItem("semjo-orders",JSON.stringify(local));
       }
       $("#order-reference").textContent=reference;$("#checkout-content").classList.add("hidden");$("#order-success").classList.remove("hidden");

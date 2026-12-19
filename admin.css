@@ -118,3 +118,5 @@
 .admin-photo-thumb img{display:block;width:88px;height:100px;object-fit:cover}
 .admin-photo-thumb span{display:block;padding:5px;font-size:8px;text-align:center;color:var(--admin-muted)}
 .admin-photo-thumb button{position:absolute;right:4px;top:4px;width:23px;height:23px;border:0;border-radius:50%;background:rgba(48,43,38,.82);color:white;font-size:17px;cursor:pointer}
+
+#product-form select[name="flower_type"]{width:100%;border:1px solid var(--admin-line);background:#fffefa;padding:12px 13px;color:var(--admin-ink);font-size:11px}

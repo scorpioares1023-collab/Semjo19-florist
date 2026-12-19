@@ -17,3 +17,6 @@
 .flower-notice-divider{height:1px;background:#e2d7c8;margin:19px 0}
 .flower-notice-cn-intro{font-weight:500}
 @media(max-width:600px){.flower-notice{margin:27px 0 30px;padding:21px 19px;font-size:10px;line-height:1.85}.flower-notice-heading{font-size:17px}}
+
+
+.flower-type-filters{display:flex;gap:9px;flex-wrap:wrap;margin:26px 0 14px}.flower-type-filters .filter{padding:11px 19px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:10px;letter-spacing:.06em}.flower-type-filters .filter.active{background:var(--ink);border-color:var(--ink);color:#fff}.filter-row{margin-top:0}

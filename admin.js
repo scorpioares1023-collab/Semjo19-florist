@@ -2,48 +2,180 @@
   "use strict";
 
   const cfg = window.SEMJO_CONFIG || {};
-  const $ = selector => document.querySelector(selector);
+  const $ = (selector) => document.querySelector(selector);
+  const currency = cfg.currency || "RM";
+  const statuses = ["pending", "confirmed", "preparing", "ready", "completed", "cancelled"];
 
-  if (!(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase)) {
+  const ready = !!(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase);
+  if (!ready) {
     $("#admin-login").classList.remove("hidden");
-    $("#login-error").textContent =
-      "Supabase settings are missing. Please check config.js.";
+    $("#login-error").textContent = "Configure Supabase URL and anon key in config.js first.";
     return;
   }
 
   const db = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
-  const money = value => `${cfg.currency || "RM"} ${Number(value || 0).toFixed(2)}`;
-  let allOrders = [];
+  let currentOrders = [];
 
-  $("#login-form").addEventListener("submit", async event => {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const button = event.currentTarget.querySelector('button[type="submit"]');
-    button.disabled = true;
-    $("#login-error").textContent = "";
+  const money = (value) => `${currency} ${Number(value || 0).toFixed(2)}`;
 
-    try {
-      const { error } = await db.auth.signInWithPassword({
-        email: form.get("email"),
-        password: form.get("password")
-      });
-      if (error) throw error;
-      await loadOrders();
-    } catch (error) {
-      $("#login-error").textContent = error.message || "Login failed.";
-    } finally {
-      button.disabled = false;
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[char]));
+  }
+
+  // This matches the actual Supabase orders.items structure:
+  // product_name, size, quantity, unit_price, line_total, product_id.
+  function normalizeItems(rawItems) {
+    let items = rawItems;
+    if (typeof items === "string") {
+      try { items = JSON.parse(items); } catch (_) { return []; }
     }
-  });
+    if (!Array.isArray(items)) {
+      if (items && typeof items === "object") items = [items];
+      else return [];
+    }
+    return items.map((item) => {
+      if (!item || typeof item !== "object") return null;
+      const quantity = Number(item.quantity ?? 1);
+      const unitPrice = Number(item.unit_price ?? 0);
+      const lineTotal = Number(item.line_total ?? (unitPrice * quantity));
+      return {
+        name: item.product_name || "Unnamed bouquet",
+        size: item.size || "",
+        quantity: Number.isFinite(quantity) ? quantity : 1,
+        unitPrice: Number.isFinite(unitPrice) ? unitPrice : 0,
+        lineTotal: Number.isFinite(lineTotal) ? lineTotal : 0
+      };
+    }).filter(Boolean);
+  }
 
-  async function loadOrders() {
-    const { data: sessionData, error: sessionError } = await db.auth.getSession();
-    if (sessionError) {
-      $("#admin-message").textContent = sessionError.message;
+  function readableItems(rawItems) {
+    const items = normalizeItems(rawItems);
+    if (!items.length) return "No item details";
+    return items.map((item) =>
+      `${item.name} (${item.size || "Standard"}) × ${item.quantity} | ${money(item.unitPrice)} each | Subtotal: ${money(item.lineTotal)}`
+    ).join("\n");
+  }
+
+  function itemsHtml(rawItems) {
+    const items = normalizeItems(rawItems);
+    if (!items.length) return '<span class="muted">No item details</span>';
+    return `<ul class="admin-items-list">${items.map((item) => `
+      <li>
+        <strong>${escapeHtml(item.name)}</strong>
+        <span>${escapeHtml(item.size || "Standard")} · Qty ${item.quantity}</span>
+        <span>${money(item.unitPrice)} each · <strong>${money(item.lineTotal)}</strong></span>
+      </li>`).join("")}</ul>`;
+  }
+
+  function csvCell(value) {
+    const text = String(value ?? "");
+    return `"${text.replace(/"/g, '""')}"`;
+  }
+
+  function exportCsv() {
+    if (!currentOrders.length) {
+      alert("There are no orders to export.");
       return;
     }
 
-    if (!sessionData.session) {
+    const headers = [
+      "Order Number", "Created At", "Customer Name", "Email", "Phone",
+      "Requested Date", "Fulfilment Method", "Delivery Address",
+      "Items", "Total Amount", "Status", "Recipient Name",
+      "Recipient Phone", "Greeting Card Message", "Notes"
+    ];
+
+    const rows = currentOrders.map((order) => [
+      order.order_number || order.id,
+      order.created_at ? new Date(order.created_at).toLocaleString() : "",
+      order.customer_name,
+      order.email,
+      order.phone,
+      order.requested_date,
+      order.fulfilment_method,
+      order.delivery_address || (order.fulfilment_method === "pickup" ? "Self pickup" : ""),
+      readableItems(order.items),
+      money(order.total_amount),
+      order.status,
+      order.recipient_name,
+      order.recipient_phone,
+      order.greeting_card_message,
+      order.notes
+    ]);
+
+    const csv = "\uFEFF" + [headers, ...rows]
+      .map((row) => row.map(csvCell).join(","))
+      .join("\r\n");
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `semjo19-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  function ensureExportButton() {
+    if ($("#export-orders")) return;
+    const toolbar = $(".admin-toolbar");
+    if (!toolbar) return;
+    const actions = toolbar.querySelector("div:last-child");
+    if (!actions) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "filter";
+    button.id = "export-orders";
+    button.textContent = "Export CSV";
+    button.addEventListener("click", exportCsv);
+    actions.insertBefore(button, $("#refresh-orders"));
+  }
+
+  function renderOrders(orders) {
+    $("#order-count").textContent = `${orders.length} order(s)`;
+    $("#admin-message").textContent = orders.length
+      ? "Select a status to update an order. Use Export CSV to download the orders."
+      : "No orders yet.";
+
+    $("#orders-body").innerHTML = orders.map((order) => {
+      const orderId = String(order.id);
+      const detailsId = `detail-${orderId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+      const detailData = `
+        <div class="order-detail-content">
+          <p><strong>Order for:</strong> ${escapeHtml(order.order_for || "")}</p>
+          <p><strong>Recipient:</strong> ${escapeHtml(order.recipient_name || "")}</p>
+          <p><strong>Recipient phone:</strong> ${escapeHtml(order.recipient_phone || "")}</p>
+          <p><strong>Items:</strong></p>
+          ${itemsHtml(order.items)}
+          <p><strong>Greeting card:</strong> ${escapeHtml(order.greeting_card_message || "—")}</p>
+          <p><strong>Notes:</strong> ${escapeHtml(order.notes || "—")}</p>
+        </div>`;
+
+      return `<tr>
+        <td><b>${escapeHtml(order.order_number || order.id)}</b><br>
+          <span class="muted">${escapeHtml(order.created_at ? new Date(order.created_at).toLocaleString() : "")}</span>
+        </td>
+        <td>${escapeHtml(order.customer_name)}<br>${escapeHtml(order.email)}<br>${escapeHtml(order.phone)}</td>
+        <td>${escapeHtml(order.requested_date)}</td>
+        <td>${escapeHtml(order.fulfilment_method)}<br>${escapeHtml(order.delivery_address || "Pickup")}</td>
+        <td>${money(order.total_amount)}</td>
+        <td><select data-status="${escapeHtml(order.id)}">
+          ${statuses.map((status) => `<option value="${status}" ${order.status === status ? "selected" : ""}>${status}</option>`).join("")}
+        </select></td>
+        <td><button type="button" class="details-button" data-detail="${escapeHtml(detailsId)}">View details</button>
+          <div class="order-detail hidden" id="${escapeHtml(detailsId)}">${detailData}</div>
+        </td>
+      </tr>`;
+    }).join("");
+  }
+
+  async function loadOrders() {
+    const { data: { session } } = await db.auth.getSession();
+    if (!session) {
       $("#admin-login").classList.remove("hidden");
       $("#admin-orders").classList.add("hidden");
       return;
@@ -52,310 +184,57 @@
     $("#admin-login").classList.add("hidden");
     $("#admin-orders").classList.remove("hidden");
     $("#admin-message").textContent = "Loading orders…";
+    ensureExportButton();
 
-    const { data, error } = await db
-      .from("orders")
-      .select("*")
-      .order("created_at", { ascending: false });
-
+    const { data, error } = await db.from("orders").select("*").order("created_at", { ascending: false });
     if (error) {
-      allOrders = [];
-      updateStats();
-      renderOrders();
-      $("#admin-message").textContent = "Unable to load orders: " + error.message;
+      $("#admin-message").textContent = "Unable to load orders: " + error.message + " — check that this user is listed in admin_users.";
       return;
     }
 
-    allOrders = data || [];
-    updateStats();
-    renderOrders();
-    $("#admin-message").textContent = allOrders.length
-      ? `Showing ${allOrders.length} order(s).`
-      : "No orders yet.";
+    currentOrders = data || [];
+    renderOrders(currentOrders);
   }
 
-  function updateStats() {
-    const count = status =>
-      allOrders.filter(order => (order.status || "pending") === status).length;
-
-    $("#stat-total").textContent = allOrders.length;
-    $("#stat-pending").textContent = count("pending");
-    $("#stat-preparing").textContent = count("preparing");
-    $("#stat-ready").textContent = count("ready");
-    $("#stat-completed").textContent = count("completed");
-  }
-
-  function escapeHtml(value) {
-    return String(value ?? "").replace(/[&<>"']/g, character => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    }[character]));
-  }
-
-  function getReadableItems(rawItems) {
-    let items = rawItems;
-
-    // The items column may be a JSON array or a JSON string.
-    if (typeof items === "string") {
-      try {
-        items = JSON.parse(items);
-      } catch {
-        return items || "No item details";
-      }
-    }
-
-    if (!Array.isArray(items)) {
-      if (items && typeof items === "object") {
-        items = [items];
-      } else {
-        return items == null || items === "" ? "No item details" : String(items);
-      }
-    }
-
-    if (items.length === 0) return "No item details";
-
-    return items.map((item, index) => {
-      if (!item || typeof item !== "object") {
-        return `${index + 1}. ${String(item ?? "Bouquet")}`;
-      }
-
-      const name =
-        item.product_name ||
-        item.name ||
-        item.title ||
-        item.product_title ||
-        item.product ||
-        item.product_id ||
-        "Bouquet";
-
-      const size = item.size || item.bouquet_size || item.variant || "";
-      const quantity = Number(item.quantity ?? item.qty ?? item.count ?? 1);
-      const unitPrice = Number(item.unit_price ?? item.price ?? item.unitPrice ?? 0);
-      const subtotal = Number(
-        item.line_total ??
-        item.subtotal ??
-        item.total ??
-        (unitPrice * (Number.isFinite(quantity) ? quantity : 1))
-      );
-
-      const parts = [
-        `${index + 1}. ${name}`,
-        size ? `Size: ${size}` : "",
-        `Qty: ${Number.isFinite(quantity) ? quantity : 1}`,
-        unitPrice ? `Unit: ${money(unitPrice)}` : "",
-        subtotal ? `Subtotal: ${money(subtotal)}` : ""
-      ].filter(Boolean);
-
-      return parts.join(" | ");
-    }).join("\n");
-  }
-
-  function getOrderDetails(order) {
-    const items = getReadableItems(order.items);
-    return [
-      `Order number: ${order.order_number || order.id || "—"}`,
-      `Customer: ${order.customer_name || "—"}`,
-      `Email: ${order.email || "—"}`,
-      `Phone: ${order.phone || "—"}`,
-      `Recipient: ${order.recipient_name || "—"}`,
-      `Recipient phone: ${order.recipient_phone || "—"}`,
-      `Delivery address: ${order.delivery_address || "—"}`,
-      `Requested date: ${order.requested_date || "—"}`,
-      `Fulfilment: ${order.fulfilment_method || "—"}`,
-      `Greeting card: ${order.greeting_card_message || "—"}`,
-      `Notes: ${order.notes || "—"}`,
-      `Items:\n${items}`
-    ].join("\n");
-  }
-
-  function renderOrders() {
-    const query = ($("#order-search").value || "").trim().toLowerCase();
-    const selectedStatus = $("#status-filter").value;
-
-    const filtered = allOrders.filter(order => {
-      const searchable = [
-        order.order_number,
-        order.customer_name,
-        order.email,
-        order.phone,
-        order.recipient_name
-      ].join(" ").toLowerCase();
-
-      const matchesQuery = !query || searchable.includes(query);
-      const matchesStatus =
-        selectedStatus === "all" ||
-        (order.status || "pending") === selectedStatus;
-
-      return matchesQuery && matchesStatus;
+  $("#login-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const { error } = await db.auth.signInWithPassword({
+      email: form.get("email"),
+      password: form.get("password")
     });
-
-    $("#orders-body").innerHTML = filtered.length
-      ? filtered.map(order => `
-        <tr>
-          <td>
-            <strong>${escapeHtml(order.order_number || order.id)}</strong><br>
-            <span class="muted">${escapeHtml(
-              order.created_at ? new Date(order.created_at).toLocaleString() : ""
-            )}</span>
-          </td>
-          <td>
-            ${escapeHtml(order.customer_name)}<br>
-            ${escapeHtml(order.email)}<br>
-            ${escapeHtml(order.phone)}
-          </td>
-          <td>${escapeHtml(order.requested_date)}</td>
-          <td>
-            ${escapeHtml(order.fulfilment_method)}<br>
-            ${escapeHtml(order.delivery_address || "Pickup")}
-          </td>
-          <td>${money(order.total_amount)}</td>
-          <td>
-            <select aria-label="Update order status" data-status="${escapeHtml(order.id)}">
-              ${["pending", "confirmed", "preparing", "ready", "completed", "cancelled"]
-                .map(status => `
-                  <option value="${status}" ${(order.status || "pending") === status ? "selected" : ""}>
-                    ${status}
-                  </option>
-                `).join("")}
-            </select>
-          </td>
-          <td>
-            <button class="details-button" type="button" data-detail="${escapeHtml(order.id)}">
-              View details
-            </button>
-            <div class="order-detail hidden" id="detail-${escapeHtml(order.id)}">${escapeHtml(
-              getOrderDetails(order)
-            )}</div>
-          </td>
-        </tr>
-      `).join("")
-      : `<tr><td class="empty-row" colspan="7">No matching orders found.</td></tr>`;
-
-    $("#order-count").textContent = `${filtered.length} of ${allOrders.length} order(s)`;
-  }
-
-  $("#orders-body").addEventListener("change", async event => {
-    const select = event.target.closest("[data-status]");
-    if (!select) return;
-
-    const orderId = select.dataset.status;
-    const newStatus = select.value;
-    select.disabled = true;
-
-    const { error } = await db
-      .from("orders")
-      .update({ status: newStatus })
-      .eq("id", orderId);
-
     if (error) {
-      alert("Could not update order status: " + error.message);
-      await loadOrders();
+      $("#login-error").textContent = error.message;
       return;
     }
-
-    const order = allOrders.find(item => String(item.id) === String(orderId));
-    if (order) order.status = newStatus;
-    updateStats();
-    renderOrders();
+    await loadOrders();
   });
 
-  $("#orders-body").addEventListener("click", event => {
+  $("#orders-body").addEventListener("change", async (event) => {
+    const select = event.target.closest("[data-status]");
+    if (!select) return;
+    const { error } = await db.from("orders")
+      .update({ status: select.value })
+      .eq("id", select.dataset.status);
+    if (error) {
+      alert("Could not update status: " + error.message);
+      await loadOrders();
+    }
+  });
+
+  $("#orders-body").addEventListener("click", (event) => {
     const button = event.target.closest("[data-detail]");
     if (!button) return;
-
-    const panel = $("#detail-" + button.dataset.detail);
+    const panel = document.getElementById(button.dataset.detail);
     if (panel) panel.classList.toggle("hidden");
   });
 
-  $("#order-search").addEventListener("input", renderOrders);
-  $("#status-filter").addEventListener("change", renderOrders);
   $("#refresh-orders").addEventListener("click", loadOrders);
-
-  // Export a readable CSV. Each bouquet is described in plain text,
-  // rather than exporting the raw JSON structure from Supabase.
-  $("#export-orders").addEventListener("click", () => {
-    try {
-      if (!allOrders.length) {
-        alert("There are no orders to export. Refresh the order list first.");
-        return;
-      }
-
-      const headers = [
-        "Order number",
-        "Created at",
-        "Customer",
-        "Email",
-        "Phone",
-        "Requested date",
-        "Fulfilment",
-        "Delivery address",
-        "Total",
-        "Status",
-        "Recipient",
-        "Recipient phone",
-        "Greeting card",
-        "Notes",
-        "Items"
-      ];
-
-      const rows = allOrders.map(order => [
-        order.order_number ?? order.id ?? "",
-        order.created_at ?? "",
-        order.customer_name ?? "",
-        order.email ?? "",
-        order.phone ?? "",
-        order.requested_date ?? "",
-        order.fulfilment_method ?? "",
-        order.delivery_address ?? "",
-        order.total_amount ?? "",
-        order.status ?? "pending",
-        order.recipient_name ?? "",
-        order.recipient_phone ?? "",
-        order.greeting_card_message ?? "",
-        order.notes ?? "",
-        getReadableItems(order.items)
-      ]);
-
-      const csvCell = value =>
-        `"${String(value ?? "").replace(/"/g, '""')}"`;
-
-      const csv = [headers, ...rows]
-        .map(row => row.map(csvCell).join(","))
-        .join("\r\n");
-
-      const blob = new Blob(["\uFEFF", csv], {
-        type: "text/csv;charset=utf-8;"
-      });
-
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `semjo19-orders-${new Date().toISOString().slice(0, 10)}.csv`;
-      link.style.display = "none";
-
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-
-      // Delay cleanup so the browser can begin the download.
-      window.setTimeout(() => URL.revokeObjectURL(url), 2000);
-    } catch (error) {
-      console.error("CSV export failed:", error);
-      alert("CSV export failed. Please check the browser Console for details.");
-    }
-  });
-
   $("#logout").addEventListener("click", async () => {
     await db.auth.signOut();
     await loadOrders();
   });
 
-  db.auth.onAuthStateChange(() => {
-    loadOrders();
-  });
-
+  db.auth.onAuthStateChange(() => loadOrders());
   loadOrders();
 })();

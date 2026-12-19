@@ -6,7 +6,7 @@
 window.SEMJO_CONFIG = {
   supabaseUrl: "https://gemnufszlwsezvejzbof.supabase.co",
   supabaseAnonKey: "sb_publishable_TtIsKnrBLbt1dr9h24OQdg_kCO5JlEs",
-  whatsappNumber: "", // Optional: digits only, e.g. 60123456789
+  whatsappNumber: "60162888813", // Florist contact number
   currency: "RM",
   currencyLocale: "en-MY"
 };

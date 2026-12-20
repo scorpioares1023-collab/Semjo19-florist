@@ -120,3 +120,7 @@
 .admin-photo-thumb button{position:absolute;right:4px;top:4px;width:23px;height:23px;border:0;border-radius:50%;background:rgba(48,43,38,.82);color:white;font-size:17px;cursor:pointer}
 
 #product-form select[name="flower_type"]{width:100%;border:1px solid var(--admin-line);background:#fffefa;padding:12px 13px;color:var(--admin-ink);font-size:11px}
+
+
+/* Admin bouquet category manager */
+.category-manager{margin:18px 0;padding:18px}.category-manager h3{margin:0 0 6px}.category-add-row{display:flex;gap:10px;align-items:center;max-width:620px;margin:14px 0}.category-add-row input{flex:1;min-width:0}.category-manager-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.category-manager-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid var(--line,#e6ded3);border-radius:999px;background:#fff;font-size:13px}.category-manager-chip button{border:0;background:transparent;color:#8b6f62;font-size:18px;line-height:1;cursor:pointer}.category-manager-chip button:disabled{opacity:.25;cursor:not-allowed}@media(max-width:600px){.category-add-row{align-items:stretch;flex-direction:column}.category-add-row button{width:100%}}

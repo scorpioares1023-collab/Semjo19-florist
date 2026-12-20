@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <div class="announcement">A little love, wrapped by hand · Made to order</div>
+  <div class="announcement" data-site-content="announcement">A little love, wrapped by hand · Made to order</div>
   <header class="site-header">
     <a class="brand" href="#home" aria-label="Semjo19 florist home">
       <span class="brand-mark">S<span>✿</span></span>
@@ -26,26 +26,26 @@
   <main>
     <section class="hero" id="home">
       <div class="hero-copy">
-        <p class="eyebrow">FLOWERS FOR EVERY MOMENT</p>
+        <p class="eyebrow" data-site-content="heroEyebrow">FLOWERS FOR EVERY MOMENT</p>
         <h1>Make the moment<br><em>feel like forever.</em></h1>
-        <p class="hero-text">Thoughtfully handcrafted bouquets to celebrate love, friendship and all the little moments in between.</p>
-        <a class="button button-dark" href="#shop">Explore bouquets <span>↗</span></a>
+        <p class="hero-text" data-site-content="heroText">Thoughtfully handcrafted bouquets to celebrate love, friendship and all the little moments in between.</p>
+        <a class="button button-dark" href="#shop" data-site-content="heroButton">Explore bouquets ↗</a>
         <div class="hero-note"><span class="note-flower">✿</span><span>Handmade with care<br><b>Just for your someone.</b></span></div>
       </div>
-      <div class="hero-image" role="img" aria-label="Soft pastel handcrafted flower bouquet">
+      <div class="hero-image" data-site-image="heroImage" role="img" aria-label="Soft pastel handcrafted flower bouquet">
         <div class="hero-image-label">A thoughtful gift,<br>made by hand.</div>
       </div>
       <div class="hero-side-note">SEMJO19 · FLORAL STUDIO · MALAYSIA</div>
     </section>
-    <section class="trust-strip">
-      <span>✳ Made with love</span><span>✳ Made to order</span><span>✳ Little details, big feelings</span>
+    <section class="trust-strip" data-site-section="trust">
+      <span data-site-content="trust1">✳ Made with love</span><span data-site-content="trust2">✳ Made to order</span><span data-site-content="trust3">✳ Little details, big feelings</span>
     </section>
     <section class="section shop-section" id="shop">
       <div class="section-heading">
-        <div><p class="eyebrow">THE FLOWER EDIT</p><h2>Find your <em>kind of bloom.</em></h2></div>
-        <p>Every bouquet is a little different, and that's what makes it special.</p>
+        <div><p class="eyebrow" data-site-content="shopEyebrow">THE FLOWER EDIT</p><h2>Find your <em>kind of bloom.</em></h2></div>
+        <p data-site-content="shopDescription">Every bouquet is a little different, and that's what makes it special.</p>
       </div>
-      <aside class="flower-notice" aria-label="A little note about flowers">
+      <aside class="flower-notice" data-site-html="flowerNotice" aria-label="A little note about flowers">
         <div class="flower-notice-heading">𓍯𓂃 A Little Note About Flowers ♡</div>
         <p class="flower-notice-intro"><strong>Fresh Flower :</strong> Each bloom is unique, just like every bouquet we create. 🌷</p>
         <p>Flowers are subject to daily availability. Substitutions may occasionally be needed, but we’ll always do our best to maintain the original style and colour palette of your chosen bouquet. As every flower is naturally different, slight variations from the photos may occur.</p>
@@ -71,25 +71,25 @@
       <div class="product-grid" id="product-grid"></div>
     </section>
     <section class="story-section" id="about">
-      <div class="story-photo" role="img" aria-label="Florist arranging flowers"></div>
+      <div class="story-photo" data-site-image="storyImage" role="img" aria-label="Florist arranging flowers"></div>
       <div class="story-copy">
-        <p class="eyebrow">A NOTE FROM OUR STUDIO</p>
+        <p class="eyebrow" data-site-content="storyEyebrow">A NOTE FROM OUR STUDIO</p>
         <h2>Not just flowers.<br><em>A feeling to keep.</em></h2>
-        <p>At Semjo19_florist, we believe the most meaningful gifts are the ones chosen with heart. Each bouquet is arranged by hand, with care for the colours, textures and little details that make your moment yours.</p>
-        <a class="text-link" href="#shop">Choose a bouquet <span>→</span></a>
+        <p data-site-content="storyText">At Semjo19_florist, we believe the most meaningful gifts are the ones chosen with heart. Each bouquet is arranged by hand, with care for the colours, textures and little details that make your moment yours.</p>
+        <a class="text-link" href="#shop" data-site-content="storyButton">Choose a bouquet →</a>
       </div>
     </section>
-    <section class="occasion-section">
-      <p class="eyebrow">SOMETHING FOR EVERY OCCASION</p>
+    <section class="occasion-section" data-site-section="occasions">
+      <p class="eyebrow" data-site-content="occasionEyebrow">SOMETHING FOR EVERY OCCASION</p>
       <h2>Say it with <em>flowers.</em></h2>
       <div class="occasion-grid">
-        <div class="occasion-card occasion-one"><span>01</span><b>For the big days</b><small>Birthdays · Anniversaries</small></div>
-        <div class="occasion-card occasion-two"><span>02</span><b>For no reason at all</b><small>Just because · Thank you</small></div>
-        <div class="occasion-card occasion-three"><span>03</span><b>For someone special</b><small>Love · Friendship · Congratulations</small></div>
+        <div class="occasion-card occasion-one" data-site-image="occasionImage1"><span>01</span><b data-site-content="occasionTitle1">For the big days</b><small data-site-content="occasionText1">Birthdays · Anniversaries</small></div>
+        <div class="occasion-card occasion-two" data-site-image="occasionImage2"><span>02</span><b data-site-content="occasionTitle2">For no reason at all</b><small data-site-content="occasionText2">Just because · Thank you</small></div>
+        <div class="occasion-card occasion-three" data-site-image="occasionImage3"><span>03</span><b data-site-content="occasionTitle3">For someone special</b><small data-site-content="occasionText3">Love · Friendship · Congratulations</small></div>
       </div>
     </section>
     <section class="faq-section section" id="faq">
-      <div><p class="eyebrow">GOOD TO KNOW</p><h2>A few little <em>details.</em></h2></div>
+      <div><p class="eyebrow" data-site-content="faqEyebrow">GOOD TO KNOW</p><h2>A few little <em>details.</em></h2></div>
       <div class="faq-list">
         <details><summary>Are all bouquets handmade?</summary><p>Yes. Each bouquet is prepared by hand. Small variations in flower arrangement and wrapping are part of the handmade charm.</p></details>
         <details><summary>Can I add a greeting card?</summary><p>Of course. You can include your personal message during checkout.</p></details>
@@ -99,7 +99,7 @@
     </section>
   </main>
   <footer class="footer">
-    <div><a class="brand footer-brand" href="#home"><span class="brand-mark">S<span>✿</span></span><span><strong>Semjo19_florist</strong><small>HANDCRAFTED WITH LOVE</small></span></a><p>Little blooms, lasting feelings.</p></div>
+    <div><a class="brand footer-brand" href="#home"><span class="brand-mark">S<span>✿</span></span><span><strong>Semjo19_florist</strong><small>HANDCRAFTED WITH LOVE</small></span></a><p data-site-content="footerTagline">Little blooms, lasting feelings.</p></div>
     <div class="footer-right"><a href="#shop">Shop bouquets</a><a href="#faq">FAQs</a><a id="footer-contact" href="#">Contact us</a><a href="./admin.html">Studio Admin ↗</a></div>
     <small class="copyright">© <span id="year"></span> Semjo19_florist. Made with love.</small>
   </footer>

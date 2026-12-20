@@ -15,8 +15,13 @@
   const grid=$("#product-grid"),drawer=$("#cart-drawer"),overlay=$("#cart-overlay"),checkout=$("#checkout-modal");
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const norm=p=>{let prices=p.prices||{};if(typeof prices==="string"){try{prices=JSON.parse(prices)}catch(_){prices={}}}return {...p,prices:{Small:Number(prices.Small??prices.small??0),Medium:Number(prices.Medium??prices.medium??0),Large:Number(prices.Large??prices.large??0)}}};
-  async function load(){if(db){const [{data,error},{data:settings}]=await Promise.all([db.from("products").select("*").eq("is_active",true).order("created_at"),db.from("store_settings").select("*").eq("id",true).maybeSingle()]);if(!error)products=(data||[]).map(norm);if(settings)store=settings;}renderFilters();renderProducts();renderCart();}
-  function productFlowerType(p){const v=String(p.flower_type||"Fresh Flower").trim().toLowerCase();return v==="soap flower"?"Soap Flower":"Fresh Flower"}
+  async function load(){if(db){const [{data,error},{data:settings}]=await Promise.all([db.from("products").select("*").eq("is_active",true).order("created_at"),db.from("store_settings").select("*").eq("id",true).maybeSingle()]);if(!error)products=(data||[]).map(norm);if(settings){store=settings;applyWebsiteContent(settings.website_content||{});}}renderFilters();renderProducts();renderCart();}
+function applyWebsiteContent(content){
+    document.querySelectorAll("[data-site-content]").forEach(el=>{const key=el.dataset.siteContent;if(content[key])el.textContent=content[key]});
+    if(content.flowerNotice){const box=document.querySelector("[data-site-html='flowerNotice']");if(box){box.innerHTML=content.flowerNotice.split(/\\n+/).map(line=>line.trim()).filter(Boolean).map(line=>`<p>${esc(line)}</p>`).join("")}}
+    document.querySelectorAll("[data-site-image]").forEach(el=>{const url=content[el.dataset.siteImage];if(url&&/^(https?:|\\.\\.\\/|\\.\\/)/i.test(url)){el.style.backgroundImage=`url("${url.replace(/["\\\\]/g,"")}")`;}});
+  }
+    function productFlowerType(p){const v=String(p.flower_type||"Fresh Flower").trim().toLowerCase();return v==="soap flower"?"Soap Flower":"Fresh Flower"}
   function renderFilters(){const cats=[...new Set(products.filter(p=>selectedFlowerType==="All"||productFlowerType(p)===selectedFlowerType).map(p=>p.category).filter(Boolean))];$("#flower-type-filters").querySelectorAll("[data-flower-type]").forEach(b=>b.classList.toggle("active",b.dataset.flowerType===selectedFlowerType));$("#category-filters").innerHTML=['<button class="filter active" data-category="All">All categories</button>',...cats.map(c=>`<button class="filter" data-category="${esc(c)}">${esc(c)}</button>`)].join("")}
   function availableSizes(p){return ["Small","Medium","Large"].filter(size=>Number(p.prices[size])>0)}
   function renderProducts(cat=selectedCategory){

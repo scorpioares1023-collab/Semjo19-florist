@@ -19,7 +19,7 @@
 function applyWebsiteContent(content){
     document.querySelectorAll("[data-site-content]").forEach(el=>{const key=el.dataset.siteContent;if(content[key])el.textContent=content[key]});
     if(content.flowerNotice){const box=document.querySelector("[data-site-html='flowerNotice']");if(box){box.innerHTML=content.flowerNotice.split(/\\n+/).map(line=>line.trim()).filter(Boolean).map(line=>`<p>${esc(line)}</p>`).join("")}}
-    document.querySelectorAll("[data-site-image]").forEach(el=>{const url=content[el.dataset.siteImage];if(url&&/^(https?:|\\.\\.\\/|\\.\\/)/i.test(url)){el.style.backgroundImage=`url("${url.replace(/["\\\\]/g,"")}")`;}});
+    document.querySelectorAll("[data-site-image]").forEach(el=>{const url=content[el.dataset.siteImage];if(url&&/^(https?:|\.\.\/|\.\/)/i.test(url)){el.style.backgroundImage=`url("${url.replace(/["\\\\]/g,"")}")`;}});
   }
     function productFlowerType(p){const v=String(p.flower_type||"Fresh Flower").trim().toLowerCase();return v==="soap flower"?"Soap Flower":"Fresh Flower"}
   function renderFilters(){const cats=[...new Set(products.filter(p=>selectedFlowerType==="All"||productFlowerType(p)===selectedFlowerType).map(p=>p.category).filter(Boolean))];$("#flower-type-filters").querySelectorAll("[data-flower-type]").forEach(b=>b.classList.toggle("active",b.dataset.flowerType===selectedFlowerType));$("#category-filters").innerHTML=['<button class="filter active" data-category="All">All categories</button>',...cats.map(c=>`<button class="filter" data-category="${esc(c)}">${esc(c)}</button>`)].join("")}
